@@ -1,4 +1,4 @@
-import { type SudokuGrid } from "@/app/actions";
+import { type SudokuGrid } from "@/app/types";
 import { cn } from "@/lib/utils";
 
 interface SudokuGridProps {
@@ -11,7 +11,7 @@ export function SudokuGridDisplay({ initialGrid, solvedGrid }: SudokuGridProps) 
     <div className="grid grid-cols-9 rounded-lg border-2 border-foreground/50 bg-card shadow-lg aspect-square w-full max-w-md">
       {solvedGrid.map((row, rowIndex) =>
         row.map((cell, colIndex) => {
-          const isOriginal = initialGrid[rowIndex]?.[colIndex] !== 0 && initialGrid[rowIndex]?.[colIndex] !== null;
+          const isOriginal = initialGrid[rowIndex]?.[colIndex] !== 0;
           const value = cell === 0 ? '' : cell;
           
           const cellClasses = cn(
@@ -37,7 +37,3 @@ export function SudokuGridDisplay({ initialGrid, solvedGrid }: SudokuGridProps) 
     </div>
   );
 }
-
-// This type is no longer directly used for the response, but we'll keep it for potential future use 
-// and to prevent breaking imports if it's referenced elsewhere.
-export type SudokuGrid = (number | null)[][];

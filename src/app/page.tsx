@@ -4,11 +4,14 @@ import { useState, useTransition, useCallback, DragEvent } from 'react';
 import Image from 'next/image';
 import { UploadCloud, Loader2, BrainCircuit, RotateCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { solveSudoku } from '@/app/actions';
+import { solveSudoku, solveGridAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { SudoSolveIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { ManualSudokuGrid } from '@/components/manual-sudoku-grid';
+import { SudokuGridDisplay } from '@/components/sudoku-grid';
+import type { SudokuGrid } from '@/app/types';
 
 export default function Home() {
   const [isPending, startTransition] = useTransition();
@@ -16,6 +19,12 @@ export default function Home() {
   const [solvedImage, setSolvedImage] = useState<string | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  
+  // New states for manual input and solving
+  const [manualInputMode, setManualInputMode] = useState(false);
+  const [initialGrid, setInitialGrid] = useState<SudokuGrid>(() => Array(9).fill(Array(9).fill(0)));
+  const [solvedGrid, setSolvedGrid] = useState<SudokuGrid | null>(null);
+
   const { toast } = useToast();
 
   const handleFileChange = (file: File | null) => {
@@ -30,8 +39,7 @@ export default function Home() {
       return;
     }
     
-    setError(null);
-    setSolvedImage(null);
+    handleReset();
 
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -45,16 +53,42 @@ export default function Home() {
     startTransition(async () => {
       const result = await solveSudoku(formData);
       if (result.error) {
-        setError(result.error);
-        toast({
-          variant: 'destructive',
-          title: 'An error occurred',
-          description: result.error,
-        });
-        setImagePreview(null);
+        // If server fails to extract grid, switch to manual input mode
+        if (result.error.toLowerCase().includes("can't extract")) {
+          setManualInputMode(true);
+          toast({
+            title: "Couldn't read puzzle",
+            description: "Please enter the Sudoku puzzle manually.",
+          });
+        } else {
+          setError(result.error);
+          toast({
+            variant: 'destructive',
+            title: 'An error occurred',
+            description: result.error,
+          });
+          setImagePreview(null);
+        }
       } else if (result.solvedImage) {
         setSolvedImage(result.solvedImage);
       }
+    });
+  };
+
+  const handleManualSolve = () => {
+    startTransition(async () => {
+        const result = await solveGridAction(initialGrid);
+        if (result.error) {
+            setError(result.error);
+            toast({
+                variant: 'destructive',
+                title: 'Solving Error',
+                description: result.error,
+            });
+        } else if (result.solvedGrid) {
+            setSolvedGrid(result.solvedGrid);
+            setManualInputMode(false);
+        }
     });
   };
 
@@ -81,28 +115,72 @@ export default function Home() {
     }
   }, [handleDrag, handleFileChange]);
 
-
   const handleReset = () => {
     setError(null);
     setSolvedImage(null);
     setImagePreview(null);
+    setManualInputMode(false);
+    setInitialGrid(Array(9).fill(Array(9).fill(0)));
+    setSolvedGrid(null);
   };
   
   const renderContent = () => {
     if (isPending) {
       return (
         <div className="flex flex-col items-center justify-center text-center p-8 space-y-4">
-          {imagePreview && (
+          {imagePreview && !manualInputMode && (
              <div className="relative w-64 h-64 mb-4">
                 <Image src={imagePreview} alt="Sudoku puzzle preview" layout="fill" objectFit="contain" className="rounded-lg" />
              </div>
           )}
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <h2 className="text-2xl font-semibold text-primary">Analyzing Puzzle...</h2>
+          <h2 className="text-2xl font-semibold text-primary">{manualInputMode ? 'Solving Puzzle...' : 'Analyzing Puzzle...'}</h2>
           <p className="text-muted-foreground">Our AI is working its magic to solve your Sudoku.</p>
         </div>
       );
     }
+
+    if (solvedGrid) {
+        return (
+             <Card className="w-full max-w-lg">
+                <CardHeader>
+                    <CardTitle>Puzzle Solved!</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center gap-8">
+                    <SudokuGridDisplay initialGrid={initialGrid} solvedGrid={solvedGrid} />
+                    <Button onClick={handleReset} className="w-full sm:w-auto">
+                        <RotateCcw className="mr-2 h-4 w-4" />
+                        Solve Another Puzzle
+                    </Button>
+                </CardContent>
+            </Card>
+        )
+    }
+    
+    if (manualInputMode) {
+      return (
+        <Card className="w-full max-w-lg">
+            <CardHeader>
+                <CardTitle>Manual Puzzle Entry</CardTitle>
+                <CardDescription>The AI couldn't read the puzzle. Please fill in the numbers below and click solve.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center gap-4">
+                <ManualSudokuGrid onGridChange={setInitialGrid} />
+                <div className="flex flex-col sm:flex-row gap-2 w-full">
+                    <Button onClick={handleManualSolve} className="w-full">
+                        <BrainCircuit className="mr-2 h-4 w-4" />
+                        Solve Puzzle
+                    </Button>
+                     <Button onClick={handleReset} variant="outline" className="w-full">
+                        <RotateCcw className="mr-2 h-4 w-4" />
+                        Start Over
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+      );
+    }
+
 
     if (solvedImage) {
       return (
@@ -113,7 +191,7 @@ export default function Home() {
           <CardContent className="flex flex-col items-center gap-8">
             <div className="relative w-full aspect-square">
                 <Image 
-                    src={`data:image/png;base64,${solvedImage}`} 
+                    src={`data:image/jpeg;base64,${solvedImage}`} 
                     alt="Solved Sudoku puzzle" 
                     layout="fill" 
                     objectFit="contain" 

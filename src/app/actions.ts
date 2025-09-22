@@ -1,5 +1,7 @@
 'use server';
 
+import type { SudokuGrid } from '@/app/types';
+
 interface SolveResult {
   solvedImage?: string;
   error?: string;
@@ -21,6 +23,10 @@ export async function solveSudoku(formData: FormData): Promise<SolveResult> {
       }
     );
 
+    if (response.status === 422) {
+      return { error: "Could not process the image. The server couldn't read the file." };
+    }
+
     const result = await response.json();
 
     if (!response.ok) {
@@ -34,7 +40,7 @@ export async function solveSudoku(formData: FormData): Promise<SolveResult> {
       return { error: result.error };
     }
     
-    if (result.message && result.message.toLowerCase().includes("can't extract") || result.message.toLowerCase().includes("unsolvable")) {
+    if (result.message && (result.message.toLowerCase().includes("can't extract") || result.message.toLowerCase().includes("unsolvable"))) {
         return { error: result.message };
     }
 
@@ -47,4 +53,54 @@ export async function solveSudoku(formData: FormData): Promise<SolveResult> {
     console.error('Error in solveSudoku action:', error);
     return { error: 'An unexpected error occurred while processing the puzzle.' };
   }
+}
+
+// --- Backtracking Solver Logic ---
+
+function isValid(board: SudokuGrid, row: number, col: number, k: number): boolean {
+  for (let i = 0; i < 9; i++) {
+    const m = 3 * Math.floor(row / 3) + Math.floor(i / 3);
+    const n = 3 * Math.floor(col / 3) + (i % 3);
+    if (board[row][i] === k || board[i][col] === k || board[m][n] === k) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function solve(board: SudokuGrid): boolean {
+  for (let i = 0; i < 9; i++) {
+    for (let j = 0; j < 9; j++) {
+      if (board[i][j] === 0) {
+        for (let k = 1; k <= 9; k++) {
+          if (isValid(board, i, j, k)) {
+            board[i][j] = k;
+            if (solve(board)) {
+              return true;
+            } else {
+              board[i][j] = 0;
+            }
+          }
+        }
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+
+interface SolveGridResult {
+    solvedGrid?: SudokuGrid;
+    error?: string;
+}
+
+export async function solveGridAction(initialGrid: SudokuGrid): Promise<SolveGridResult> {
+    const gridCopy: SudokuGrid = initialGrid.map(row => [...row]);
+
+    if (solve(gridCopy)) {
+        return { solvedGrid: gridCopy };
+    } else {
+        return { error: "This Sudoku puzzle is unsolvable." };
+    }
 }
