@@ -28,7 +28,7 @@ export default function Home() {
 
   const { toast } = useToast();
 
-  const handleFileChange = async (file: File | null) => {
+  const handleFileChange = (file: File | null) => {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
@@ -48,52 +48,51 @@ export default function Home() {
     };
     reader.readAsDataURL(file);
 
-    let processedFile = file;
-    if (file.size > 200 * 1024) { // 200KB
-        try {
-            const options = {
-                maxSizeMB: 0.2,
-                maxWidthOrHeight: 1920,
-                useWebWorker: true,
+    startTransition(async () => {
+        let processedFile = file;
+        if (file.size > 200 * 1024) { // 200KB
+            try {
+                const options = {
+                    maxSizeMB: 0.2,
+                    maxWidthOrHeight: 1920,
+                    useWebWorker: true,
+                }
+                processedFile = await imageCompression(file, options);
+            } catch (error) {
+                console.error('Image compression error:', error);
+                toast({
+                    variant: 'destructive',
+                    title: 'Compression Error',
+                    description: 'Could not compress the image.',
+                });
+                return;
             }
-            processedFile = await imageCompression(file, options);
-        } catch (error) {
-            console.error('Image compression error:', error);
+        }
+
+        const formData = new FormData();
+        formData.append('file', processedFile);
+        
+        const result = await solveSudoku(formData);
+        if (result.error) {
+            // If server fails to extract grid, switch to manual input mode
+            if (result.error.toLowerCase().includes("can't extract")) {
+            setManualInputMode(true);
+            toast({
+                title: "Couldn't read puzzle",
+                description: "Please enter the Sudoku puzzle manually.",
+            });
+            } else {
+            setError(result.error);
             toast({
                 variant: 'destructive',
-                title: 'Compression Error',
-                description: 'Could not compress the image.',
+                title: 'An error occurred',
+                description: result.error,
             });
-            return;
+            setImagePreview(null);
+            }
+        } else if (result.solvedImage) {
+            setSolvedImage(result.solvedImage);
         }
-    }
-
-
-    const formData = new FormData();
-    formData.append('file', processedFile);
-
-    startTransition(async () => {
-      const result = await solveSudoku(formData);
-      if (result.error) {
-        // If server fails to extract grid, switch to manual input mode
-        if (result.error.toLowerCase().includes("can't extract")) {
-          setManualInputMode(true);
-          toast({
-            title: "Couldn't read puzzle",
-            description: "Please enter the Sudoku puzzle manually.",
-          });
-        } else {
-          setError(result.error);
-          toast({
-            variant: 'destructive',
-            title: 'An error occurred',
-            description: result.error,
-          });
-          setImagePreview(null);
-        }
-      } else if (result.solvedImage) {
-        setSolvedImage(result.solvedImage);
-      }
     });
   };
 
