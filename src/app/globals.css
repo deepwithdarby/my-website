@@ -88,14 +88,11 @@
   @keyframes confetti-fall {
     0% {
       opacity: 1;
-      transform: translateY(0) rotateZ(0);
-    }
-    90% {
-      opacity: 1;
+      transform: translateY(-10vh) translateX(0) rotateZ(0);
     }
     100% {
-      opacity: 0;
-      transform: translateY(100vh) rotateZ(360deg);
+      opacity: 0.5;
+      transform: translateY(110vh) translateX(var(--confetti-end-x)) rotateZ(var(--confetti-end-rotation));
     }
   }
 }
