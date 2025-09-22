@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ManualSudokuGrid } from '@/components/manual-sudoku-grid';
 import { SudokuGridDisplay } from '@/components/sudoku-grid';
+import { Confetti } from '@/components/confetti';
 import type { SudokuGrid } from '@/app/types';
 
 export default function Home() {
@@ -21,10 +22,10 @@ export default function Home() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   
-  // New states for manual input and solving
   const [manualInputMode, setManualInputMode] = useState(false);
   const [initialGrid, setInitialGrid] = useState<SudokuGrid>(() => Array(9).fill(Array(9).fill(0)));
   const [solvedGrid, setSolvedGrid] = useState<SudokuGrid | null>(null);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   const { toast } = useToast();
 
@@ -42,13 +43,13 @@ export default function Home() {
     
     handleReset();
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-
     startTransition(async () => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImagePreview(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+
         let processedFile = file;
         if (file.size > 200 * 1024) { // 200KB
             try {
@@ -74,7 +75,6 @@ export default function Home() {
         
         const result = await solveSudoku(formData);
         if (result.error) {
-            // If server fails to extract grid, switch to manual input mode
             if (result.error.toLowerCase().includes("can't extract")) {
             setManualInputMode(true);
             toast({
@@ -92,6 +92,7 @@ export default function Home() {
             }
         } else if (result.solvedImage) {
             setSolvedImage(result.solvedImage);
+            setShowConfetti(true);
         }
     });
   };
@@ -109,6 +110,7 @@ export default function Home() {
         } else if (result.solvedGrid) {
             setSolvedGrid(result.solvedGrid);
             setManualInputMode(false);
+            setShowConfetti(true);
         }
     });
   };
@@ -143,6 +145,7 @@ export default function Home() {
     setManualInputMode(false);
     setInitialGrid(Array(9).fill(Array(9).fill(0)));
     setSolvedGrid(null);
+    setShowConfetti(false);
   };
   
   const renderContent = () => {
@@ -261,6 +264,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
+       {showConfetti && <Confetti />}
       <header className="flex items-center justify-center p-4 border-b">
         <div className="flex items-center gap-3 text-primary">
           <SudoSolveIcon className="h-8 w-8" />
