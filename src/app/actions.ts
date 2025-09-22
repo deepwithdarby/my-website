@@ -23,23 +23,20 @@ export async function solveSudoku(formData: FormData): Promise<SolveResult> {
       }
     );
 
-    if (response.status === 422) {
-      return { error: "Could not process the image. The server couldn't read the file." };
-    }
-
     const result = await response.json();
 
     if (!response.ok) {
-        if (result.message) {
-          return { error: result.message };
-        }
-        return { error: `Failed to connect to the solver service. Status: ${response.status}` };
+      if (result && result.message) {
+        return { error: result.message };
+      }
+      return { error: `Failed to connect to the solver service. Status: ${response.status}` };
     }
 
     if (result.error) {
       return { error: result.error };
     }
     
+    // Check for specific error messages from the backend
     if (result.message && (result.message.toLowerCase().includes("can't extract") || result.message.toLowerCase().includes("unsolvable"))) {
         return { error: result.message };
     }
@@ -51,6 +48,9 @@ export async function solveSudoku(formData: FormData): Promise<SolveResult> {
     return { solvedImage: result.image };
   } catch (error) {
     console.error('Error in solveSudoku action:', error);
+    if (error instanceof Error && error.message.includes('invalid json')) {
+        return { error: 'Received an invalid response from the solver service.'};
+    }
     return { error: 'An unexpected error occurred while processing the puzzle.' };
   }
 }
