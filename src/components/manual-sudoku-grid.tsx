@@ -41,6 +41,8 @@ export function ManualSudokuGrid({ onGridChange }: ManualSudokuGridProps) {
             <div key={`${rowIndex}-${colIndex}`} className={cellClasses}>
               <input
                 type="text"
+                inputMode="numeric"
+                pattern="[1-9]*"
                 maxLength={1}
                 value={cell === 0 ? '' : cell}
                 onChange={(e) => handleInputChange(e, rowIndex, colIndex)}
