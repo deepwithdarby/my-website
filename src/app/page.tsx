@@ -183,25 +183,32 @@ export default function Home() {
     
     if (manualInputMode) {
       return (
-        <Card className="w-full max-w-lg">
-            <CardHeader>
-                <CardTitle>Manual Puzzle Entry</CardTitle>
-                <CardDescription>The AI couldn't read the puzzle. Please fill in the numbers below and click solve.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center gap-4">
-                <ManualSudokuGrid onGridChange={setInitialGrid} />
-                <div className="flex flex-col sm:flex-row gap-2 w-full">
-                    <Button onClick={handleManualSolve} className="w-full">
-                        <BrainCircuit className="mr-2 h-4 w-4" />
-                        Solve Puzzle
-                    </Button>
-                     <Button onClick={handleReset} variant="outline" className="w-full">
-                        <RotateCcw className="mr-2 h-4 w-4" />
-                        Start Over
-                    </Button>
-                </div>
-            </CardContent>
-        </Card>
+        <div className="flex flex-col items-center gap-8 w-full max-w-lg">
+            {imagePreview && (
+              <div className="relative w-full aspect-video max-h-64 rounded-lg overflow-hidden shadow-lg">
+                <Image src={imagePreview} alt="Sudoku puzzle to solve" layout="fill" objectFit="contain" />
+              </div>
+            )}
+            <Card className="w-full">
+                <CardHeader>
+                    <CardTitle>Manual Puzzle Entry</CardTitle>
+                    <CardDescription>The AI couldn't read the puzzle. Please fill in the numbers below and click solve.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center gap-4">
+                    <ManualSudokuGrid onGridChange={setInitialGrid} />
+                    <div className="flex flex-col sm:flex-row gap-2 w-full">
+                        <Button onClick={handleManualSolve} className="w-full">
+                            <BrainCircuit className="mr-2 h-4 w-4" />
+                            Solve Puzzle
+                        </Button>
+                        <Button onClick={handleReset} variant="outline" className="w-full">
+                            <RotateCcw className="mr-2 h-4 w-4" />
+                            Start Over
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
       );
     }
 
