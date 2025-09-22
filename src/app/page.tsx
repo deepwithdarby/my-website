@@ -1,3 +1,177 @@
+'use client';
+
+import { useState, useTransition, useCallback, DragEvent } from 'react';
+import Image from 'next/image';
+import { UploadCloud, Loader2, BrainCircuit, RotateCcw } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { solveSudoku, type SudokuGrid } from '@/app/actions';
+import { SudokuGridDisplay } from '@/components/sudoku-grid';
+import { Button } from '@/components/ui/button';
+import { SudoSolveIcon } from '@/components/icons';
+import { cn } from '@/lib/utils';
+
 export default function Home() {
-  return <></>;
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [initialGrid, setInitialGrid] = useState<SudokuGrid | null>(null);
+  const [solvedGrid, setSolvedGrid] = useState<SudokuGrid | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const { toast } = useToast();
+
+  const handleFileChange = (file: File | null) => {
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid File Type',
+        description: 'Please upload an image file.',
+      });
+      return;
+    }
+    
+    setError(null);
+    setInitialGrid(null);
+    setSolvedGrid(null);
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    startTransition(async () => {
+      const result = await solveSudoku(formData);
+      if (result.error) {
+        setError(result.error);
+        toast({
+          variant: 'destructive',
+          title: 'An error occurred',
+          description: result.error,
+        });
+        setImagePreview(null);
+      } else if (result.solvedGrid && result.initialGrid) {
+        setInitialGrid(result.initialGrid);
+        setSolvedGrid(result.solvedGrid);
+      }
+    });
+  };
+
+  const handleDrag = useCallback((e: DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
+  const handleDragIn = useCallback((e: DragEvent<HTMLLabelElement>) => {
+    handleDrag(e);
+    setIsDragging(true);
+  }, [handleDrag]);
+  
+  const handleDragOut = useCallback((e: DragEvent<HTMLLabelElement>) => {
+    handleDrag(e);
+    setIsDragging(false);
+  }, [handleDrag]);
+
+  const handleDrop = useCallback((e: DragEvent<HTMLLabelElement>) => {
+    handleDrag(e);
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFileChange(e.dataTransfer.files[0]);
+    }
+  }, [handleDrag]);
+
+
+  const handleReset = () => {
+    setError(null);
+    setInitialGrid(null);
+    setSolvedGrid(null);
+    setImagePreview(null);
+  };
+  
+  const renderContent = () => {
+    if (isPending) {
+      return (
+        <div className="flex flex-col items-center justify-center text-center p-8 space-y-4">
+          {imagePreview && (
+             <div className="relative w-64 h-64 mb-4">
+                <Image src={imagePreview} alt="Sudoku puzzle preview" layout="fill" objectFit="contain" className="rounded-lg" />
+             </div>
+          )}
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <h2 className="text-2xl font-semibold text-primary">Analyzing Puzzle...</h2>
+          <p className="text-muted-foreground">Our AI is working its magic to solve your Sudoku.</p>
+        </div>
+      );
+    }
+
+    if (solvedGrid && initialGrid) {
+      return (
+        <div className="flex flex-col items-center w-full max-w-md">
+          <SudokuGridDisplay initialGrid={initialGrid} solvedGrid={solvedGrid} />
+          <Button onClick={handleReset} className="mt-8 w-full sm:w-auto">
+            <RotateCcw className="mr-2 h-4 w-4" />
+            Solve Another Puzzle
+          </Button>
+        </div>
+      );
+    }
+    
+    return (
+      <label
+        onDragEnter={handleDragIn}
+        onDragLeave={handleDragOut}
+        onDragOver={handleDragIn}
+        onDrop={handleDrop}
+        className={cn(
+          "w-full max-w-lg cursor-pointer rounded-xl border-2 border-dashed bg-card p-8 text-center transition-all duration-300",
+          isDragging ? "border-primary bg-primary/10" : "border-border hover:border-primary/50",
+          "flex flex-col items-center justify-center space-y-4 h-80"
+          )}
+      >
+        <div className="rounded-full bg-secondary p-4">
+          <UploadCloud className="h-10 w-10 text-primary" />
+        </div>
+        <div className="space-y-1">
+          <h3 className="text-2xl font-semibold tracking-tight">Upload your Sudoku</h3>
+          <p className="text-muted-foreground">Drag & drop an image, or click to select a file</p>
+        </div>
+        <input
+          type="file"
+          id="file-upload"
+          className="hidden"
+          accept="image/*"
+          onChange={(e) => handleFileChange(e.target.files ? e.target.files[0] : null)}
+        />
+      </label>
+    );
+  };
+
+  return (
+    <div className="flex min-h-screen w-full flex-col bg-background">
+      <header className="flex items-center justify-center p-4 border-b">
+        <div className="flex items-center gap-3 text-primary">
+          <SudoSolveIcon className="h-8 w-8" />
+          <h1 className="text-3xl font-bold tracking-tight">SudoSolve</h1>
+        </div>
+      </header>
+      <main className="flex flex-1 flex-col items-center justify-center p-4 sm:p-8">
+        <div className="w-full text-center mb-12">
+           <h2 className="font-headline text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">
+            Snap, Upload, Solve.
+          </h2>
+          <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+            Stuck on a Sudoku? Let our AI-powered solver handle it for you in seconds.
+          </p>
+        </div>
+        {renderContent()}
+      </main>
+      <footer className="text-center p-4 text-sm text-muted-foreground border-t">
+        Powered by AI magic. Built with Next.js.
+      </footer>
+    </div>
+  );
 }
