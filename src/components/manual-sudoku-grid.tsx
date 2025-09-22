@@ -28,6 +28,7 @@ export function ManualSudokuGrid({ onGridChange }: ManualSudokuGridProps) {
         row.map((cell, colIndex) => {
           const cellClasses = cn(
             "flex items-center justify-center aspect-square",
+            (rowIndex + colIndex) % 2 === 0 ? "bg-card" : "bg-muted/50",
             // Thicker borders for 3x3 sub-grids
             (colIndex === 2 || colIndex === 5) && "border-r-2 border-r-foreground/30",
             (rowIndex === 2 || rowIndex === 5) && "border-b-2 border-b-foreground/30",

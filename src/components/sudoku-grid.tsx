@@ -16,6 +16,7 @@ export function SudokuGridDisplay({ initialGrid, solvedGrid }: SudokuGridProps) 
           
           const cellClasses = cn(
             "flex items-center justify-center aspect-square text-2xl sm:text-3xl font-bold font-mono",
+            (rowIndex + colIndex) % 2 === 0 ? "bg-card" : "bg-muted/50",
             // Thicker borders for 3x3 sub-grids
             (colIndex === 2 || colIndex === 5) && "border-r-2 border-r-foreground/30",
             (rowIndex === 2 || rowIndex === 5) && "border-b-2 border-b-foreground/30",
