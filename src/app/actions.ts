@@ -16,7 +16,7 @@ const isValidSudokuGrid = (grid: any): grid is SudokuGrid => {
   return grid.every(row => 
     Array.isArray(row) && 
     row.length === 9 && 
-    row.every(cell => typeof cell === 'number' || cell === null)
+    row.every(cell => (typeof cell === 'number' && !isNaN(cell)) || cell === null)
   );
 };
 
@@ -38,7 +38,6 @@ export async function solveSudoku(formData: FormData): Promise<SolveResult> {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          fn_index: 0,
           data: [dataUrl],
         }),
       }
@@ -58,26 +57,25 @@ export async function solveSudoku(formData: FormData): Promise<SolveResult> {
     }
 
     const responseData = result.data;
-    if (!Array.isArray(responseData) || responseData.length < 2) {
+    if (!Array.isArray(responseData) || responseData.length === 0) {
        return { error: 'Solver service returned an unexpected response format.' };
     }
 
-    const initialGridData = responseData[0]?.data;
-    const solvedGridData = responseData[1]?.data;
+    const { initial_grid, solved_grid } = responseData[0];
     
-    if (!isValidSudokuGrid(initialGridData) || !isValidSudokuGrid(solvedGridData)) {
-      console.error('Invalid grid data received:', {initialGridData, solvedGridData});
+    if (!isValidSudokuGrid(initial_grid) || !isValidSudokuGrid(solved_grid)) {
+      console.error('Invalid grid data received:', {initial_grid, solved_grid});
       return { error: 'Could not detect a valid Sudoku puzzle in the image.' };
     }
     
     // Check if the puzzle is empty
-    const isPuzzleEmpty = initialGridData.every(row => row.every(cell => cell === 0 || cell === null));
+    const isPuzzleEmpty = initial_grid.every(row => row.every(cell => cell === 0 || cell === null));
     if (isPuzzleEmpty) {
       return { error: 'No puzzle was detected in the image. Please try a clearer picture.' };
     }
 
 
-    return { initialGrid: initialGridData, solvedGrid: solvedGridData };
+    return { initialGrid: initial_grid, solvedGrid: solved_grid };
   } catch (error) {
     console.error('Error in solveSudoku action:', error);
     return { error: 'An unexpected error occurred while processing the puzzle.' };
