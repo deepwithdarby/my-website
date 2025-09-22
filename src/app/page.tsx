@@ -4,17 +4,16 @@ import { useState, useTransition, useCallback, DragEvent } from 'react';
 import Image from 'next/image';
 import { UploadCloud, Loader2, BrainCircuit, RotateCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { solveSudoku, type SudokuGrid } from '@/app/actions';
-import { SudokuGridDisplay } from '@/components/sudoku-grid';
+import { solveSudoku } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { SudoSolveIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function Home() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [initialGrid, setInitialGrid] = useState<SudokuGrid | null>(null);
-  const [solvedGrid, setSolvedGrid] = useState<SudokuGrid | null>(null);
+  const [solvedImage, setSolvedImage] = useState<string | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const { toast } = useToast();
@@ -32,8 +31,7 @@ export default function Home() {
     }
     
     setError(null);
-    setInitialGrid(null);
-    setSolvedGrid(null);
+    setSolvedImage(null);
 
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -54,9 +52,8 @@ export default function Home() {
           description: result.error,
         });
         setImagePreview(null);
-      } else if (result.solvedGrid && result.initialGrid) {
-        setInitialGrid(result.initialGrid);
-        setSolvedGrid(result.solvedGrid);
+      } else if (result.solvedImage) {
+        setSolvedImage(result.solvedImage);
       }
     });
   };
@@ -82,13 +79,12 @@ export default function Home() {
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFileChange(e.dataTransfer.files[0]);
     }
-  }, [handleDrag]);
+  }, [handleDrag, handleFileChange]);
 
 
   const handleReset = () => {
     setError(null);
-    setInitialGrid(null);
-    setSolvedGrid(null);
+    setSolvedImage(null);
     setImagePreview(null);
   };
   
@@ -108,15 +104,28 @@ export default function Home() {
       );
     }
 
-    if (solvedGrid && initialGrid) {
+    if (solvedImage) {
       return (
-        <div className="flex flex-col items-center w-full max-w-md">
-          <SudokuGridDisplay initialGrid={initialGrid} solvedGrid={solvedGrid} />
-          <Button onClick={handleReset} className="mt-8 w-full sm:w-auto">
-            <RotateCcw className="mr-2 h-4 w-4" />
-            Solve Another Puzzle
-          </Button>
-        </div>
+        <Card className="w-full max-w-lg">
+          <CardHeader>
+            <CardTitle>Puzzle Solved!</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center gap-8">
+            <div className="relative w-full aspect-square">
+                <Image 
+                    src={`data:image/png;base64,${solvedImage}`} 
+                    alt="Solved Sudoku puzzle" 
+                    layout="fill" 
+                    objectFit="contain" 
+                    className="rounded-lg"
+                />
+            </div>
+            <Button onClick={handleReset} className="w-full sm:w-auto">
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Solve Another Puzzle
+            </Button>
+          </CardContent>
+        </Card>
       );
     }
     
@@ -145,6 +154,7 @@ export default function Home() {
           className="hidden"
           accept="image/*"
           onChange={(e) => handleFileChange(e.target.files ? e.target.files[0] : null)}
+          disabled={isPending}
         />
       </label>
     );

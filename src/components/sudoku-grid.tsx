@@ -37,3 +37,7 @@ export function SudokuGridDisplay({ initialGrid, solvedGrid }: SudokuGridProps) 
     </div>
   );
 }
+
+// This type is no longer directly used for the response, but we'll keep it for potential future use 
+// and to prevent breaking imports if it's referenced elsewhere.
+export type SudokuGrid = (number | null)[][];
