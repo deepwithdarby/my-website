@@ -42,7 +42,7 @@ export default function Home() {
     reader.readAsDataURL(file);
 
     const formData = new FormData();
-    formData.append('image', file);
+    formData.append('file', file);
 
     startTransition(async () => {
       const result = await solveSudoku(formData);
