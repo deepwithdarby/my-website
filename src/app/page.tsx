@@ -2,6 +2,7 @@
 
 import { useState, useTransition, useCallback, DragEvent } from 'react';
 import Image from 'next/image';
+import imageCompression from 'browser-image-compression';
 import { UploadCloud, Loader2, BrainCircuit, RotateCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { solveSudoku, solveGridAction } from '@/app/actions';
@@ -27,7 +28,7 @@ export default function Home() {
 
   const { toast } = useToast();
 
-  const handleFileChange = (file: File | null) => {
+  const handleFileChange = async (file: File | null) => {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
@@ -47,8 +48,29 @@ export default function Home() {
     };
     reader.readAsDataURL(file);
 
+    let processedFile = file;
+    if (file.size > 200 * 1024) { // 200KB
+        try {
+            const options = {
+                maxSizeMB: 0.2,
+                maxWidthOrHeight: 1920,
+                useWebWorker: true,
+            }
+            processedFile = await imageCompression(file, options);
+        } catch (error) {
+            console.error('Image compression error:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Compression Error',
+                description: 'Could not compress the image.',
+            });
+            return;
+        }
+    }
+
+
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', processedFile);
 
     startTransition(async () => {
       const result = await solveSudoku(formData);
@@ -113,7 +135,7 @@ export default function Home() {
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFileChange(e.dataTransfer.files[0]);
     }
-  }, [handleDrag, handleFileChange]);
+  }, [handleDrag]);
 
   const handleReset = () => {
     setError(null);
