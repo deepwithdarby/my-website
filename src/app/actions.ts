@@ -28,23 +28,24 @@ export async function solveSudoku(formData: FormData): Promise<SolveResult> {
   }
 
   try {
-    const arrayBuffer = await file.arrayBuffer();
-    const base64Image = Buffer.from(arrayBuffer).toString('base64');
-    const dataUrl = `data:${file.type};base64,${base64Image}`;
-
     const response = await fetch(
-      'https://satyaprakashmohanty13-sudoku-solver-ocr.hf.space/run/predict',
+      'https://satyaprakashmohanty13-sudoku-solver-ocr.hf.space/solve',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          data: [dataUrl],
-        }),
+        body: formData,
       }
     );
 
     if (!response.ok) {
       const errorText = await response.text();
+      try {
+        const errorJson = JSON.parse(errorText);
+        if (errorJson.message) {
+          return { error: errorJson.message };
+        }
+      } catch (e) {
+        // Not a json error, return text
+      }
       console.error('API Error:', errorText);
       return { error: `Failed to connect to the solver service. Status: ${response.status}` };
     }
@@ -55,13 +56,8 @@ export async function solveSudoku(formData: FormData): Promise<SolveResult> {
       console.error('API returned an error:', result.error);
       return { error: result.error };
     }
-
-    const responseData = result.data;
-    if (!Array.isArray(responseData) || responseData.length === 0) {
-       return { error: 'Solver service returned an unexpected response format.' };
-    }
-
-    const { initial_grid, solved_grid } = responseData[0];
+    
+    const { initial_grid, solved_grid } = result;
     
     if (!isValidSudokuGrid(initial_grid) || !isValidSudokuGrid(solved_grid)) {
       console.error('Invalid grid data received:', {initial_grid, solved_grid});
