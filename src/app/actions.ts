@@ -21,7 +21,7 @@ const isValidSudokuGrid = (grid: any): grid is SudokuGrid => {
 };
 
 export async function solveSudoku(formData: FormData): Promise<SolveResult> {
-  const file = formData.get('image') as File;
+  const file = formData.get('file') as File;
 
   if (!file) {
     return { error: 'No image file provided.' };
