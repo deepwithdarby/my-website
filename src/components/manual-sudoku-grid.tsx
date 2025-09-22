@@ -28,10 +28,12 @@ export function ManualSudokuGrid({ onGridChange }: ManualSudokuGridProps) {
         row.map((cell, colIndex) => {
           const cellClasses = cn(
             "flex items-center justify-center aspect-square",
+            // Thicker borders for 3x3 sub-grids
             (colIndex === 2 || colIndex === 5) && "border-r-2 border-r-foreground/30",
             (rowIndex === 2 || rowIndex === 5) && "border-b-2 border-b-foreground/30",
-            colIndex !== 8 && "border-r border-r-foreground/10",
-            rowIndex !== 8 && "border-b border-b-foreground/10",
+            // Thinner borders for inner cells
+            colIndex % 3 !== 2 && colIndex !== 8 && "border-r border-r-foreground/10",
+            rowIndex % 3 !== 2 && rowIndex !== 8 && "border-b border-b-foreground/10"
           );
 
           return (
