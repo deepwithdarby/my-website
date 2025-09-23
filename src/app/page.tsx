@@ -3,7 +3,7 @@
 import { useState, useTransition, useCallback, DragEvent } from 'react';
 import Image from 'next/image';
 import imageCompression from 'browser-image-compression';
-import { UploadCloud, Loader2, BrainCircuit, RotateCcw, Edit } from 'lucide-react';
+import { UploadCloud, Loader2, BrainCircuit, RotateCcw, Edit, XCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { solveSudoku, solveGridAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -41,7 +41,7 @@ export default function Home() {
       return;
     }
     
-    handleReset();
+    handleReset(false); // Don't reset everything, just clear previous results
 
     startTransition(async () => {
         const reader = new FileReader();
@@ -138,28 +138,49 @@ export default function Home() {
     }
   }, [handleDrag]);
 
-  const handleReset = () => {
+  const handleReset = (fullReset = true) => {
     setError(null);
     setSolvedImage(null);
     setImagePreview(null);
-    setManualInputMode(false);
-    setInitialGrid(Array(9).fill(Array(9).fill(0)));
     setSolvedGrid(null);
     setShowConfetti(false);
+    if (fullReset) {
+      setManualInputMode(false);
+      setInitialGrid(Array(9).fill(Array(9).fill(0)));
+    }
   };
   
+  const switchToManualMode = () => {
+    handleReset(false);
+    setManualInputMode(true);
+  };
+
   const renderContent = () => {
     if (isPending) {
       return (
-        <div className="flex flex-col items-center justify-center text-center p-8 space-y-4">
+        <div className="flex flex-col items-center justify-center text-center p-8 space-y-6 w-full max-w-lg">
           {imagePreview && !manualInputMode && (
              <div className="relative w-64 h-64 mb-4">
                 <Image src={imagePreview} alt="Sudoku puzzle preview" layout="fill" objectFit="contain" className="rounded-lg" />
              </div>
           )}
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <h2 className="text-2xl font-semibold text-primary">{manualInputMode ? 'Solving Puzzle...' : 'Analyzing Puzzle...'}</h2>
-          <p className="text-muted-foreground">Our AI is working its magic to solve your Sudoku.</p>
+          <div className="flex items-center gap-4">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            <div>
+                <h2 className="text-2xl font-semibold text-primary">{manualInputMode ? 'Solving Puzzle...' : 'Analyzing Puzzle...'}</h2>
+                <p className="text-muted-foreground">Our AI is working its magic to solve your Sudoku.</p>
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2 w-full">
+            <Button onClick={() => handleReset(true)} variant="outline" className="w-full">
+                <XCircle className="mr-2 h-4 w-4" />
+                Cancel
+            </Button>
+            <Button onClick={switchToManualMode} className="w-full">
+                <Edit className="mr-2 h-4 w-4" />
+                Enter Manually Instead
+            </Button>
+          </div>
         </div>
       );
     }
@@ -172,7 +193,7 @@ export default function Home() {
                 </CardHeader>
                 <CardContent className="flex flex-col items-center gap-8">
                     <SudokuGridDisplay initialGrid={initialGrid} solvedGrid={solvedGrid} />
-                    <Button onClick={handleReset} className="w-full sm:w-auto">
+                    <Button onClick={() => handleReset(true)} className="w-full sm:w-auto">
                         <RotateCcw className="mr-2 h-4 w-4" />
                         Solve Another Puzzle
                     </Button>
@@ -201,7 +222,7 @@ export default function Home() {
                             <BrainCircuit className="mr-2 h-4 w-4" />
                             Solve Puzzle
                         </Button>
-                        <Button onClick={handleReset} variant="outline" className="w-full">
+                        <Button onClick={() => handleReset(true)} variant="outline" className="w-full">
                             <RotateCcw className="mr-2 h-4 w-4" />
                             Start Over
                         </Button>
@@ -229,7 +250,7 @@ export default function Home() {
                     className="rounded-lg"
                 />
             </div>
-            <Button onClick={handleReset} className="w-full sm:w-auto">
+            <Button onClick={() => handleReset(true)} className="w-full sm:w-auto">
               <RotateCcw className="mr-2 h-4 w-4" />
               Solve Another Puzzle
             </Button>
@@ -275,7 +296,7 @@ export default function Home() {
         <Button 
             variant="outline" 
             className="w-full"
-            onClick={() => setManualInputMode(true)}
+            onClick={switchToManualMode}
         >
             <Edit className="mr-2 h-4 w-4" />
             Enter Puzzle Manually
