@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { ManualSudokuGrid } from '@/components/manual-sudoku-grid';
 import { SudokuGridDisplay } from '@/components/sudoku-grid';
 import { Confetti } from '@/components/confetti';
+import { ProcedureSteps } from '@/components/procedure-steps';
 import type { SudokuGrid } from '@/app/types';
 
 export default function Home() {
@@ -168,20 +169,18 @@ export default function Home() {
   const renderContent = () => {
     if (isPending) {
       return (
-        <div className="flex flex-col items-center justify-center text-center p-8 space-y-6 w-full max-w-lg">
-          {imagePreview && !manualInputMode && (
-             <div className="relative w-64 h-64 mb-4">
-                <Image src={imagePreview} alt="Sudoku puzzle preview" layout="fill" objectFit="contain" className="rounded-lg" />
-             </div>
-          )}
-          <div className="flex items-center gap-4">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <div className="flex flex-col items-center justify-center text-center p-8 space-y-6 w-full max-w-2xl">
+           <div className="flex items-center gap-4 text-left">
+            <Loader2 className="h-12 w-12 animate-spin text-primary flex-shrink-0" />
             <div>
                 <h2 className="text-2xl font-semibold text-primary">{manualInputMode ? 'Solving Puzzle...' : 'Analyzing Puzzle...'}</h2>
-                <p className="text-muted-foreground">Our AI is working its magic to solve your Sudoku.</p>
+                <p className="text-muted-foreground">{manualInputMode ? 'Our AI is working its magic.' : 'Our AI is performing the following steps:'}</p>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row gap-2 w-full">
+
+          {!manualInputMode && <ProcedureSteps />}
+          
+          <div className="flex flex-col sm:flex-row gap-2 w-full max-w-lg self-center">
             <Button onClick={() => handleReset(true)} variant="outline" className="w-full">
                 <XCircle className="mr-2 h-4 w-4" />
                 Cancel
@@ -347,5 +346,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
