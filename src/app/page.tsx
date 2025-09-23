@@ -3,7 +3,7 @@
 import { useState, useTransition, useCallback, DragEvent } from 'react';
 import Image from 'next/image';
 import imageCompression from 'browser-image-compression';
-import { UploadCloud, Loader2, BrainCircuit, RotateCcw } from 'lucide-react';
+import { UploadCloud, Loader2, BrainCircuit, RotateCcw, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { solveSudoku, solveGridAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -239,33 +239,48 @@ export default function Home() {
     }
     
     return (
-      <label
-        onDragEnter={handleDragIn}
-        onDragLeave={handleDragOut}
-        onDragOver={handleDragIn}
-        onDrop={handleDrop}
-        className={cn(
-          "w-full max-w-lg cursor-pointer rounded-xl border-2 border-dashed bg-card p-8 text-center transition-all duration-300",
-          isDragging ? "border-primary bg-primary/10" : "border-border hover:border-primary/50",
-          "flex flex-col items-center justify-center space-y-4 h-80"
-          )}
-      >
-        <div className="rounded-full bg-secondary p-4">
-          <UploadCloud className="h-10 w-10 text-primary" />
+      <div className="flex flex-col items-center gap-4 w-full max-w-lg">
+        <label
+          onDragEnter={handleDragIn}
+          onDragLeave={handleDragOut}
+          onDragOver={handleDragIn}
+          onDrop={handleDrop}
+          className={cn(
+            "w-full cursor-pointer rounded-xl border-2 border-dashed bg-card p-8 text-center transition-all duration-300",
+            isDragging ? "border-primary bg-primary/10" : "border-border hover:border-primary/50",
+            "flex flex-col items-center justify-center space-y-4 h-80"
+            )}
+        >
+          <div className="rounded-full bg-secondary p-4">
+            <UploadCloud className="h-10 w-10 text-primary" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-2xl font-semibold tracking-tight">Upload your Sudoku</h3>
+            <p className="text-muted-foreground">Drag & drop an image, or click to select a file</p>
+          </div>
+          <input
+            type="file"
+            id="file-upload"
+            className="hidden"
+            accept="image/*"
+            onChange={(e) => handleFileChange(e.target.files ? e.target.files[0] : null)}
+            disabled={isPending}
+          />
+        </label>
+        <div className="flex items-center gap-2">
+            <div className="h-px w-20 bg-border" />
+            <span className="text-muted-foreground">OR</span>
+            <div className="h-px w-20 bg-border" />
         </div>
-        <div className="space-y-1">
-          <h3 className="text-2xl font-semibold tracking-tight">Upload your Sudoku</h3>
-          <p className="text-muted-foreground">Drag & drop an image, or click to select a file</p>
-        </div>
-        <input
-          type="file"
-          id="file-upload"
-          className="hidden"
-          accept="image/*"
-          onChange={(e) => handleFileChange(e.target.files ? e.target.files[0] : null)}
-          disabled={isPending}
-        />
-      </label>
+        <Button 
+            variant="outline" 
+            className="w-full"
+            onClick={() => setManualInputMode(true)}
+        >
+            <Edit className="mr-2 h-4 w-4" />
+            Enter Puzzle Manually
+        </Button>
+      </div>
     );
   };
 
