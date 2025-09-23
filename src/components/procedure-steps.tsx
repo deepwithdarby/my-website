@@ -2,6 +2,7 @@
 
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
 
 const steps = [
   "Image preprocessing (Thresholding)",
@@ -40,10 +41,12 @@ export function ProcedureSteps() {
         {steps.map((step, index) => (
           <li
             key={index}
-            className="flex items-center gap-3 text-sm text-muted-foreground transition-all duration-500"
+            className={cn(
+                "flex items-center gap-3 text-sm text-muted-foreground transition-all duration-500",
+                index < visibleSteps && "animate-step-fade-in"
+            )}
             style={{ 
               opacity: index < visibleSteps ? 1 : 0,
-              animation: index < visibleSteps ? 'step-fade-in 0.5s ease-out forwards' : 'none',
               animationDelay: `${index * 100}ms`
             }}
           >
