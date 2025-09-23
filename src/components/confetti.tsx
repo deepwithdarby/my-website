@@ -1,51 +1,105 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-
-const CONFETTI_COLORS = ['#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e', '#14b8a6', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef'];
-const CONFETTI_COUNT = 150;
-
-interface ConfettiPiece {
-  id: number;
-  style: React.CSSProperties;
-}
+import { useRef, useEffect } from 'react';
 
 export function Confetti() {
-  const [pieces, setPieces] = useState<ConfettiPiece[]>([]);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    const newPieces = Array.from({ length: CONFETTI_COUNT }).map((_, i) => {
-      const size = Math.random() * 10 + 5;
-      const endX = Math.random() * 200 - 100 + 'px'; // Horizontal movement
-      const endRotation = Math.random() * 720 - 360 + 'deg'; // More rotation
-      const duration = Math.random() * 3 + 4;
-      const delay = Math.random() * 5;
-      
-      return {
-        id: i,
-        style: {
-          '--confetti-end-x': endX,
-          '--confetti-end-rotation': endRotation,
-          position: 'fixed',
-          width: `${size}px`,
-          height: `${size}px`,
-          backgroundColor: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-          top: '-10vh',
-          left: `${Math.random() * 100}vw`,
-          opacity: 1,
-          transform: `rotate(${Math.random() * 360}deg)`,
-          animation: `confetti-fall ${duration}s cubic-bezier(0.25, 0.1, 0.25, 1) ${delay}s forwards`,
-        } as React.CSSProperties,
-      };
-    });
-    setPieces(newPieces);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+
+    const handleResize = () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', handleResize);
+
+    const colors = ['#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e', '#14b8a6', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef'];
+
+    class ConfettiPiece {
+      x: number;
+      y: number;
+      size: number;
+      color: string;
+      speedY: number;
+      speedX: number;
+      rotation: number;
+      omega: number;
+
+      constructor() {
+        this.x = Math.random() * W;
+        this.y = Math.random() * -H;
+        this.size = 6 + Math.random() * 6;
+        this.color = colors[(Math.random() * colors.length) | 0];
+        this.speedY = 2 + Math.random() * 3;
+        this.speedX = -1 + Math.random() * 2;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.omega = -0.05 + Math.random() * 0.1;
+      }
+
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.rotation += this.omega;
+        if (this.y > H) {
+          // Reset particle that goes off-screen
+          this.y = -10;
+          this.x = Math.random() * W;
+        }
+      }
+
+      draw() {
+        if (!ctx) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 0.8);
+        ctx.restore();
+      }
+    }
+
+    const confettis = Array.from({ length: 150 }).map(() => new ConfettiPiece());
+    let animationFrameId: number;
+    let animationTimeout: NodeJS.Timeout;
+
+    const loop = () => {
+      ctx.clearRect(0, 0, W, H);
+      for (const c of confettis) {
+        c.update();
+        c.draw();
+      }
+      animationFrameId = requestAnimationFrame(loop);
+    };
+
+    loop();
+
+    // Stop the animation after 3 seconds
+    animationTimeout = setTimeout(() => {
+        cancelAnimationFrame(animationFrameId);
+        if (ctx) {
+            ctx.clearRect(0, 0, W, H);
+        }
+    }, 3000);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(animationFrameId);
+      clearTimeout(animationTimeout);
+    };
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
-      {pieces.map(piece => (
-        <div key={piece.id} style={piece.style} />
-      ))}
-    </div>
+    <canvas 
+      ref={canvasRef} 
+      className="pointer-events-none fixed inset-0 z-50 h-full w-full"
+    />
   );
 }
