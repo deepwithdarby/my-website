@@ -3,7 +3,7 @@
 import { useState, useTransition, useCallback, DragEvent } from 'react';
 import Image from 'next/image';
 import imageCompression from 'browser-image-compression';
-import { UploadCloud, Loader2, BrainCircuit, RotateCcw, Edit, XCircle } from 'lucide-react';
+import { UploadCloud, Loader2, BrainCircuit, RotateCcw, Edit, XCircle, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { solveSudoku, solveGridAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -154,6 +154,16 @@ export default function Home() {
     handleReset(false);
     setManualInputMode(true);
   };
+  
+  const handleDownload = () => {
+    if (!solvedImage) return;
+    const link = document.createElement('a');
+    link.href = `data:image/jpeg;base64,${solvedImage}`;
+    link.download = 'solved-sudoku.jpg';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const renderContent = () => {
     if (isPending) {
@@ -250,10 +260,16 @@ export default function Home() {
                     className="rounded-lg"
                 />
             </div>
-            <Button onClick={() => handleReset(true)} className="w-full sm:w-auto">
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Solve Another Puzzle
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-2 w-full justify-center">
+                <Button onClick={handleDownload} variant="outline" className="w-full sm:w-auto">
+                    <Download className="mr-2 h-4 w-4" />
+                    Download
+                </Button>
+                <Button onClick={() => handleReset(true)} className="w-full sm:w-auto">
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                    Solve Another
+                </Button>
+            </div>
           </CardContent>
         </Card>
       );
@@ -331,3 +347,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
