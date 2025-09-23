@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'SudoSolve',
-  description: 'Solve any Sudoku puzzle from an image.',
+  description: 'Sudosolve automatically extracts and solves Sudoku puzzles from images. It leverages advanced image processing techniques combined with a Convolutional Neural Network (CNN) trained on the MNIST dataset to accurately recognize and detect digits, providing fast and reliable solutions',
 };
 
 export default function RootLayout({
