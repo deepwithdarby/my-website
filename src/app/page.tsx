@@ -17,7 +17,6 @@ import { ProcedureSteps } from '@/components/procedure-steps';
 import type { SudokuGrid } from '@/app/types';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function Home() {
   const [isPending, startTransition] = useTransition();
@@ -31,44 +30,8 @@ export default function Home() {
   const [solvedGrid, setSolvedGrid] = useState<SudokuGrid | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [arMode, setArMode] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [hasCameraPermission, setHasCameraPermission] = useState(false);
 
   const { toast } = useToast();
-
-    useEffect(() => {
-    if (!arMode) return;
-
-    const getCameraPermission = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        setHasCameraPermission(true);
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this feature.',
-        });
-      }
-    };
-
-    getCameraPermission();
-    
-    // Cleanup function
-    return () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-      }
-    }
-
-  }, [arMode, toast]);
 
   const handleFileChange = (file: File | null) => {
     if (!file) return;
@@ -390,21 +353,11 @@ export default function Home() {
 
       <main className={cn("flex flex-1 flex-col items-center justify-center", !arMode && "p-4 sm:p-8")}>
         {arMode ? (
-          <div className="w-full h-full relative flex items-center justify-center bg-black">
-              <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-              {!hasCameraPermission && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Card className="max-w-sm m-4">
-                        <CardHeader>
-                            <CardTitle>Camera Access Required</CardTitle>
-                            <CardDescription>
-                                Please allow camera access in your browser to use the AR mode. If you've blocked it, you may need to reset permissions in your browser's settings.
-                            </CardDescription>
-                        </CardHeader>
-                    </Card>
-                </div>
-              )}
-          </div>
+          <iframe
+            src="https://arsudokusolver.vercel.app/"
+            className="w-full h-full border-0"
+            allow="camera"
+          ></iframe>
         ) : (
           <>
             <div className="w-full text-center mb-12">
