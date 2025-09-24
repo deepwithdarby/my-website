@@ -284,7 +284,8 @@ export default function Home() {
           <Switch id="ar-mode" onCheckedChange={setArMode} />
           <Label htmlFor="ar-mode" className="flex items-center gap-2 cursor-pointer">
             <Camera className="h-5 w-5 text-primary"/> 
-            AR Mode
+            AR Mode 
+            <span className="text-sm text-muted-foreground ml-2">(want fastest and most accurate solution try this 🔥)</span>
           </Label>
         </div>
         <label
