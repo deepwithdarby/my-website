@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-export function SudoSolveIcon(props: SVGProps<SVGSVGElement>) {
+export function SnapSudokuIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

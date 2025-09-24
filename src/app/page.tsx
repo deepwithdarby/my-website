@@ -7,7 +7,7 @@ import { UploadCloud, Loader2, BrainCircuit, RotateCcw, Edit, XCircle, Download,
 import { useToast } from '@/hooks/use-toast';
 import { solveSudoku, solveGridAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
-import { SudoSolveIcon } from '@/components/icons';
+import { SnapSudokuIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ManualSudokuGrid } from '@/components/manual-sudoku-grid';
@@ -337,8 +337,8 @@ export default function Home() {
       {showConfetti && <Confetti />}
       <header className="flex items-center justify-between p-4 border-b shrink-0">
         <div className="flex items-center gap-3 text-primary">
-          <SudoSolveIcon className="h-8 w-8" />
-          <h1 className="text-3xl font-bold tracking-tight">SudoSolve</h1>
+          <SnapSudokuIcon className="h-8 w-8" />
+          <h1 className="text-3xl font-bold tracking-tight">Snap Sudoku</h1>
         </div>
         {arMode && (
           <div className="flex items-center space-x-2">
