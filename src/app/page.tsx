@@ -3,7 +3,7 @@
 import { useState, useTransition, useCallback, DragEvent } from 'react';
 import Image from 'next/image';
 import imageCompression from 'browser-image-compression';
-import { UploadCloud, Loader2, BrainCircuit, RotateCcw, Edit, XCircle, Download } from 'lucide-react';
+import { UploadCloud, Loader2, BrainCircuit, RotateCcw, Edit, XCircle, Download, Camera } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { solveSudoku, solveGridAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,8 @@ import { SudokuGridDisplay } from '@/components/sudoku-grid';
 import { Confetti } from '@/components/confetti';
 import { ProcedureSteps } from '@/components/procedure-steps';
 import type { SudokuGrid } from '@/app/types';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 export default function Home() {
   const [isPending, startTransition] = useTransition();
@@ -27,6 +29,7 @@ export default function Home() {
   const [initialGrid, setInitialGrid] = useState<SudokuGrid>(() => Array(9).fill(Array(9).fill(0)));
   const [solvedGrid, setSolvedGrid] = useState<SudokuGrid | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [arMode, setArMode] = useState(false);
 
   const { toast } = useToast();
 
@@ -147,6 +150,7 @@ export default function Home() {
     setShowConfetti(false);
     if (fullReset) {
       setManualInputMode(false);
+      setArMode(false);
       setInitialGrid(Array(9).fill(Array(9).fill(0)));
     }
   };
@@ -167,6 +171,26 @@ export default function Home() {
   };
 
   const renderContent = () => {
+    if (arMode) {
+      return (
+        <div className="w-full max-w-4xl aspect-video relative">
+          <iframe
+            src="https://arsudokusolver.vercel.app/"
+            className="w-full h-full border-2 border-primary rounded-lg"
+            allow="camera"
+            title="AR Sudoku Solver"
+          ></iframe>
+           <div className="absolute top-4 right-4 flex items-center space-x-2 bg-background/80 p-2 rounded-lg">
+            <Label htmlFor="ar-mode-toggle" className="font-medium flex items-center gap-2">
+                <Camera className="h-5 w-5 text-primary" />
+                AR Mode
+            </Label>
+            <Switch id="ar-mode-toggle" checked={arMode} onCheckedChange={setArMode} />
+          </div>
+        </div>
+      );
+    }
+    
     if (isPending) {
       return (
         <div className="flex flex-col items-center justify-center text-center p-8 space-y-6 w-full max-w-2xl">
@@ -276,6 +300,13 @@ export default function Home() {
     
     return (
       <div className="flex flex-col items-center gap-4 w-full max-w-lg">
+        <div className="flex items-center space-x-2 self-start">
+          <Switch id="ar-mode" onCheckedChange={setArMode} />
+          <Label htmlFor="ar-mode" className="flex items-center gap-2 cursor-pointer">
+            <Camera className="h-5 w-5 text-primary"/> 
+            AR Mode
+          </Label>
+        </div>
         <label
           onDragEnter={handleDragIn}
           onDragLeave={handleDragOut}
@@ -330,14 +361,16 @@ export default function Home() {
         </div>
       </header>
       <main className="flex flex-1 flex-col items-center justify-center p-4 sm:p-8">
-        <div className="w-full text-center mb-12">
-           <h2 className="font-headline text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">
-            Snap, Upload, Solve.
-          </h2>
-          <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-            Stuck on a Sudoku? Let our AI-powered solver handle it for you in seconds.
-          </p>
-        </div>
+        {!arMode && (
+          <div className="w-full text-center mb-12">
+            <h2 className="font-headline text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">
+                Snap, Upload, Solve.
+            </h2>
+            <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+                Stuck on a Sudoku? Let our AI-powered solver handle it for you in seconds.
+            </p>
+          </div>
+        )}
         {renderContent()}
       </main>
       <footer className="text-center p-4 text-sm text-muted-foreground border-t">
@@ -346,3 +379,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
