@@ -223,6 +223,14 @@ export default function Home() {
                 <Image src={imagePreview} alt="Sudoku puzzle to solve" layout="fill" objectFit="contain" />
               </div>
             )}
+             <div className="flex items-center space-x-2 self-start">
+              <Switch id="ar-mode" checked={arMode} onCheckedChange={setArMode} />
+              <Label htmlFor="ar-mode" className="flex items-center gap-2 cursor-pointer">
+                <Camera className="h-5 w-5 text-primary"/> 
+                AR Mode 
+                <span className="text-sm text-muted-foreground ml-2">(want fastest and most accurate solution try this 🔥)</span>
+              </Label>
+            </div>
             <Card className="w-full">
                 <CardHeader>
                     <CardTitle>Manual Puzzle Entry</CardTitle>
