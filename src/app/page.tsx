@@ -340,24 +340,15 @@ export default function Home() {
           <SudoSolveIcon className="h-8 w-8" />
           <h1 className="text-3xl font-bold tracking-tight">SudoSolve</h1>
         </div>
-        {!arMode ? (
-            <div className="flex items-center space-x-2">
-                <Switch id="ar-mode-toggle" checked={arMode} onCheckedChange={setArMode} />
-                <Label htmlFor="ar-mode-toggle" className="font-medium flex items-center gap-2 cursor-pointer">
-                    <Camera className="h-5 w-5 text-primary" />
-                    AR Mode
-                </Label>
-            </div>
-        ) : (
-             <div className="flex items-center space-x-2">
-                <Label htmlFor="ar-mode-toggle" className="font-medium flex items-center gap-2">
-                <Camera className="h-5 w-5 text-primary" />
-                AR Mode
-                </Label>
-                <Switch id="ar-mode-toggle" checked={arMode} onCheckedChange={setArMode} />
-            </div>
-        )
-        }
+        {arMode && (
+          <div className="flex items-center space-x-2">
+            <Label htmlFor="ar-mode-toggle" className="font-medium flex items-center gap-2">
+              <Camera className="h-5 w-5 text-primary" />
+              AR Mode
+            </Label>
+            <Switch id="ar-mode-toggle" checked={arMode} onCheckedChange={setArMode} />
+          </div>
+        )}
       </header>
 
       <main className={cn("flex-1", arMode ? "flex flex-col" : "flex flex-col items-center justify-center p-4 sm:p-8")}>
