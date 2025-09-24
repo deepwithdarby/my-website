@@ -279,56 +279,66 @@ export default function Home() {
     }
     
     return (
-      <div className="flex flex-col items-center gap-4 w-full max-w-lg">
-        <div className="flex items-center space-x-2 self-start">
-          <Switch id="ar-mode" checked={arMode} onCheckedChange={setArMode} />
-          <Label htmlFor="ar-mode" className="flex items-center gap-2 cursor-pointer">
-            <Camera className="h-5 w-5 text-primary"/> 
-            AR Mode 
-            <span className="text-sm text-muted-foreground ml-2">(want fastest and most accurate solution try this 🔥)</span>
-          </Label>
+      <>
+        <div className="w-full text-center mb-12">
+          <h2 className="font-headline text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">
+            Snap, Upload, Solve.
+          </h2>
+          <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+            Stuck on a Sudoku? Let our AI-powered solver handle it for you in seconds.
+          </p>
         </div>
-        <label
-          onDragEnter={handleDragIn}
-          onDragLeave={handleDragOut}
-          onDragOver={handleDragIn}
-          onDrop={handleDrop}
-          className={cn(
-            "w-full cursor-pointer rounded-xl border-2 border-dashed bg-card p-8 text-center transition-all duration-300",
-            isDragging ? "border-primary bg-primary/10" : "border-border hover:border-primary/50",
-            "flex flex-col items-center justify-center space-y-4 h-80"
-            )}
-        >
-          <div className="rounded-full bg-secondary p-4">
-            <UploadCloud className="h-10 w-10 text-primary" />
+        <div className="flex flex-col items-center gap-4 w-full max-w-lg">
+          <div className="flex items-center space-x-2 self-start">
+            <Switch id="ar-mode" checked={arMode} onCheckedChange={setArMode} />
+            <Label htmlFor="ar-mode" className="flex items-center gap-2 cursor-pointer">
+              <Camera className="h-5 w-5 text-primary"/> 
+              AR Mode 
+              <span className="text-sm text-muted-foreground ml-2">(want fastest and most accurate solution try this 🔥)</span>
+            </Label>
           </div>
-          <div className="space-y-1">
-            <h3 className="text-2xl font-semibold tracking-tight">Upload your Sudoku</h3>
-            <p className="text-muted-foreground">Drag & drop an image, or click to select a file</p>
+          <label
+            onDragEnter={handleDragIn}
+            onDragLeave={handleDragOut}
+            onDragOver={handleDragIn}
+            onDrop={handleDrop}
+            className={cn(
+              "w-full cursor-pointer rounded-xl border-2 border-dashed bg-card p-8 text-center transition-all duration-300",
+              isDragging ? "border-primary bg-primary/10" : "border-border hover:border-primary/50",
+              "flex flex-col items-center justify-center space-y-4 h-80"
+              )}
+          >
+            <div className="rounded-full bg-secondary p-4">
+              <UploadCloud className="h-10 w-10 text-primary" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-2xl font-semibold tracking-tight">Upload your Sudoku</h3>
+              <p className="text-muted-foreground">Drag & drop an image, or click to select a file</p>
+            </div>
+            <input
+              type="file"
+              id="file-upload"
+              className="hidden"
+              accept="image/*"
+              onChange={(e) => handleFileChange(e.target.files ? e.target.files[0] : null)}
+              disabled={isPending}
+            />
+          </label>
+          <div className="flex items-center gap-2">
+              <div className="h-px w-20 bg-border" />
+              <span className="text-muted-foreground">OR</span>
+              <div className="h-px w-20 bg-border" />
           </div>
-          <input
-            type="file"
-            id="file-upload"
-            className="hidden"
-            accept="image/*"
-            onChange={(e) => handleFileChange(e.target.files ? e.target.files[0] : null)}
-            disabled={isPending}
-          />
-        </label>
-        <div className="flex items-center gap-2">
-            <div className="h-px w-20 bg-border" />
-            <span className="text-muted-foreground">OR</span>
-            <div className="h-px w-20 bg-border" />
+          <Button 
+              variant="outline" 
+              className="w-full"
+              onClick={switchToManualMode}
+          >
+              <Edit className="mr-2 h-4 w-4" />
+              Enter Puzzle Manually
+          </Button>
         </div>
-        <Button 
-            variant="outline" 
-            className="w-full"
-            onClick={switchToManualMode}
-        >
-            <Edit className="mr-2 h-4 w-4" />
-            Enter Puzzle Manually
-        </Button>
-      </div>
+      </>
     );
   };
   
@@ -359,17 +369,7 @@ export default function Home() {
             allow="camera"
           ></iframe>
         ) : (
-          <>
-            <div className="w-full text-center mb-12">
-              <h2 className="font-headline text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">
-                Snap, Upload, Solve.
-              </h2>
-              <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-                Stuck on a Sudoku? Let our AI-powered solver handle it for you in seconds.
-              </p>
-            </div>
-            {renderContent()}
-          </>
+           renderContent()
         )}
       </main>
 
